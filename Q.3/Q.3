@@ -1,0 +1,20 @@
+from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.model_selection import train_test_split
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.metrics import accuracy_score,confusion_matrix
+
+X=["win money now","free money win","claim free prize","win free cash",
+"free prize now","meeting at office","project meeting today",
+"office work today","team meeting project","work meeting tomorrow"]
+y=[1,1,1,1,1,0,0,0,0,0]
+
+X=CountVectorizer().fit_transform(X)
+X1,X2,y1,y2=train_test_split(X,y,test_size=.3,random_state=42,stratify=y)
+
+model=MultinomialNB(alpha=1).fit(X1,y1)
+p=model.predict(X2)
+
+print("Actual:",y2)
+print("Predicted:",p)
+print("Accuracy:",round(accuracy_score(y2,p),2))
+print("Confusion Matrix:\n",confusion_matrix(y2,p))
