@@ -1,0 +1,105 @@
+ Email Spam Classification using Logistic Regression
+
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+
+
+ 1. Create a sample email dataset
+
+data = {
+    "email": [
+        "Congratulations! You have won a $1000 cash prize. Click here to claim now!",
+        "Meeting scheduled for tomorrow at 10 AM. Please bring the project report.",
+        "URGENT! Your account has won a special reward. Claim your prize immediately.",
+        "Hi John, can you send me the notes from today's class?",
+        "Get 70% OFF on all products. Limited time offer! Buy now!",
+        "Your electricity bill for August is attached.",
+        "You have been selected for a FREE vacation. Click here to receive your ticket.",
+        "Please find attached the monthly sales report.",
+        "Make money from home! Earn $5000 per month with no experience.",
+        "Reminder: Your doctor's appointment is scheduled for Monday.",
+        "WINNER! You are one of our lucky customers. Claim your reward.",
+        "Can we meet tomorrow to discuss the project?",
+        "Exclusive offer! Buy now and receive a free gift.",
+        "Your order has been shipped and will arrive tomorrow.",
+        "You have won a lottery. Provide your bank details to receive the money.",
+        "Please review the attached assignment and provide your feedback.",
+        "Limited offer! Click here to get your free coupon.",
+        "The team meeting has been moved to 3 PM today.",
+        "You are eligible for a low-interest loan. Apply now!",
+        "Thank you for your payment. Your transaction was successful."
+    ],
+
+     1 = Spam, 0 = Non-Spam
+    "label": [
+        1, 0, 1, 0, 1, 0, 1, 0, 1, 0,
+        1, 0, 1, 0, 1, 0, 1, 0, 1, 0
+    ]
+}
+
+df = pd.DataFrame(data)
+
+
+ 2. Split data into training and testing sets
+
+X_train, X_test, y_train, y_test = train_test_split(
+    df["email"],
+    df["label"],
+    test_size=0.30,
+    random_state=42,
+    stratify=df["label"]
+
+ 3. Convert emails into numerical features
+
+vectorizer = TfidfVectorizer()
+
+X_train_tfidf = vectorizer.fit_transform(X_train)
+X_test_tfidf = vectorizer.transform(X_test)
+
+
+ 4. Train Linear Model
+
+
+model = LogisticRegression()
+
+model.fit(X_train_tfidf, y_train)
+
+
+ 5. Make predictions
+
+
+y_pred = model.predict(X_test_tfidf)
+
+ 6. Evaluate the model
+
+print("Accuracy:", accuracy_score(y_test, y_pred))
+
+print("\nConfusion Matrix:")
+print(confusion_matrix(y_test, y_pred))
+
+print("\nClassification Report:")
+print(classification_report(y_test, y_pred))
+
+
+ 7. Find spam emails incorrectly classified
+   as non-spam
+
+
+results = pd.DataFrame({
+    "Email": X_test,
+    "Actual": y_test,
+    "Predicted": y_pred
+})
+
+false_negatives = results[
+    (results["Actual"] == 1) & (results["Predicted"] == 0)
+]
+
+print("\nSpam emails incorrectly classified as Non-Spam:")
+print(false_negatives)
+
+print("\nNumber of False Negatives:",
+      len(false_negatives))
