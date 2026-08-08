@@ -1,0 +1,20 @@
+import numpy as np
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score,confusion_matrix
+
+X=np.array([[10,5,8],[9,4,7],[8,5,9],[7,3,6],[6,4,5],[10,4,8],
+[9,5,7],[8,4,8],[1,0,1],[2,0,1],[1,1,0],[2,0,2],[1,0,1],[2,1,1],
+[1,0,0],[2,0,1]])
+y=np.array([1]*8+[0]*8)
+
+X1,X2,y1,y2=train_test_split(X,y,test_size=.3,random_state=42,stratify=y)
+
+model=LogisticRegression(class_weight="balanced").fit(X1,y1)
+p=model.predict_proba(X2)[:,1]
+pred=(p>=.4).astype(int)
+
+print("Actual:",y2)
+print("Predicted:",pred)
+print("Accuracy:",round(accuracy_score(y2,pred),2))
+print("Confusion Matrix:\n",confusion_matrix(y2,pred))
